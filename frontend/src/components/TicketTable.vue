@@ -9,9 +9,10 @@ defineProps({
     <table>
       <thead>
         <tr>
-          <th>Номер</th>
-          <th>Тема</th>
-          <th>ID сотрудника</th>
+          <th>Заявка</th>
+          <th>Проблема</th>
+          <th>Описание</th>
+          <th>Место (ID)</th>
           <th>Статус</th>
         </tr>
       </thead>
@@ -19,6 +20,7 @@ defineProps({
         <tr v-for="item in items" :key="item.id">
           <td>{{ item.number }}</td>
           <td>{{ item.title }}</td>
+          <td>{{ item.description }}</td>
           <td>{{ item.siteId }}</td>
           <td>{{ item.status }}</td>
         </tr>
@@ -29,9 +31,7 @@ defineProps({
 
 <style scoped>
 .table-wrap {
-  border: 1px solid #5f317a;
-  border-radius: 8px;
-  overflow: hidden;
+  overflow-x: auto;
 }
 
 table {
@@ -40,17 +40,47 @@ table {
 }
 
 th, td {
-  border: 1px solid #d6c3e3;
-  padding: 8px 10px;
+  padding: 12px 14px;
   text-align: left;
 }
 
 th {
-  background: #e9d8f3;
-  color: #4a2563;
+  background: #edf1f4;
+  color: #4b5966;
+  font-size: 0.76rem;
+  font-weight: 700;
+  border-bottom: 1px solid var(--rule);
+}
+
+td {
+  border-bottom: 1px solid #e4e8eb;
+  color: var(--ink);
+  font-size: 0.86rem;
+}
+
+td:first-child {
+  color: var(--blue-ink);
+  font-size: 0.84rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+td:last-child {
+  color: #4f5c67;
+  font-size: 0.82rem;
 }
 
 tbody tr:nth-child(even) {
-  background: #faf7fc;
+  background: #fafbfc;
+}
+
+tbody tr:hover {
+  background: #f2f5f7;
+}
+
+@media (max-width: 650px) {
+  table {
+    min-width: 590px;
+  }
 }
 </style>

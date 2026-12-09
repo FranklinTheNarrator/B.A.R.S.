@@ -1,9 +1,9 @@
 import { ref } from 'vue'
 
 export const items = ref([
-  { id: 1, number: 'FS-104', title: 'Петров И.И. - плановая проверка внимания', siteId: 1042, status: 'InProgress' },
-  { id: 2, number: 'FS-105', title: 'Сидорова А.В. - жалоба на усталость', siteId: 2087, status: 'Closed' },
-  { id: 3, number: 'FS-106', title: 'Кузнецов Д.С. - допуск к ночной смене', siteId: 3310, status: 'New' }
+  { id: 1, number: 'IT-104', title: 'Не работает Wi-Fi в аудитории 204', siteId: 1, status: 'InProgress' },
+  { id: 2, number: 'IT-105', title: 'Принтер не печатает в деканате', siteId: 2, status: 'Closed' },
+  { id: 3, number: 'IT-106', title: 'Не запускается программа на рабочем компьютере', siteId: 1, status: 'New' }
 ])
 
 let nextId = 4
@@ -11,7 +11,7 @@ let nextId = 4
 export function addItem({ title, siteId, description }) {
   const item = {
     id: nextId,
-    number: 'TMP-' + nextId,
+    number: 'IT-' + (100 + nextId),
     title,
     siteId,
     description,

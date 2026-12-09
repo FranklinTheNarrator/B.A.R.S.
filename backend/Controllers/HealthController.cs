@@ -20,11 +20,11 @@ public class HealthController : ControllerBase
     public IActionResult Health() => Ok("ok");
 
     [HttpGet("info")]
-    public IActionResult Info() => Ok(new
+    public async Task<IActionResult> Info(CancellationToken cancellationToken) => Ok(new
     {
-        app = "B.A.R.S. - проверка функционального состояния",
+        app = "Университетская ИТ-служба",
         environment = _env.EnvironmentName,
-        lab = "ЛР7",
-        service = _ticketService.Ping()
+        lab = "ЛР10",
+        ticketCount = (await _ticketService.GetAllAsync(0, true, cancellationToken)).Count
     });
 }

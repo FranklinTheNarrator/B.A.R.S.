@@ -1,7 +1,8 @@
 import { mockGetTickets, mockCreateTicket } from './mockTickets.js'
+import { authorizationHeaders } from '../auth/session.js'
 
-const USE_MOCK = true
-const baseUrl = import.meta.env.VITE_API_BASE_URL
+const USE_MOCK = import.meta.env.VITE_USE_MOCK === 'true'
+const baseUrl = import.meta.env.DEV ? '' : (import.meta.env.VITE_API_BASE_URL || '')
 
 function makeError(status) {
   const err = new Error('HTTP ' + status)
@@ -16,7 +17,9 @@ export async function getTickets() {
     return res.data
   }
 
-  const response = await fetch(baseUrl + '/api/tickets')
+  const response = await fetch(baseUrl + '/api/tickets', {
+    headers: authorizationHeaders()
+  })
   if (!response.ok) throw makeError(response.status)
   return response.json()
 }
@@ -30,7 +33,10 @@ export async function createTicket(body) {
 
   const response = await fetch(baseUrl + '/api/tickets', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...authorizationHeaders()
+    },
     body: JSON.stringify(body)
   })
   if (!response.ok) throw makeError(response.status)

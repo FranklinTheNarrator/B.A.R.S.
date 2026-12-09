@@ -1,9 +1,9 @@
 const delay = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
 let mockItems = [
-  { id: 1, number: 'FS-104', title: 'Петров И.И. - плановая проверка внимания', siteId: 1042, description: 'Плановая', status: 'InProgress' },
-  { id: 2, number: 'FS-105', title: 'Сидорова А.В. - жалоба на усталость', siteId: 2087, description: 'Жалоба', status: 'Closed' },
-  { id: 3, number: 'FS-106', title: 'Кузнецов Д.С. - допуск к ночной смене', siteId: 3310, description: 'Допуск', status: 'New' }
+  { id: 1, number: 'IT-104', title: 'Не работает Wi-Fi в аудитории 204', siteId: 1, description: 'Ноутбуки не подключаются к университетской сети.', status: 'InProgress' },
+  { id: 2, number: 'IT-105', title: 'Принтер не печатает в деканате', siteId: 2, description: 'Документы отправляются в очередь, но печать не начинается.', status: 'Closed' },
+  { id: 3, number: 'IT-106', title: 'Не запускается программа на рабочем компьютере', siteId: 1, description: 'После обновления приложение закрывается при запуске.', status: 'New' }
 ]
 
 let nextId = 4
@@ -37,7 +37,7 @@ export async function mockCreateTicket(body) {
 
   const created = {
     id: nextId,
-    number: 'FS-' + (100 + nextId),
+    number: 'IT-' + (100 + nextId),
     title: body.title,
     siteId: body.siteId,
     description: body.description,

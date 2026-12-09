@@ -1,49 +1,57 @@
-## Таблица запросов
+## Аутентификация и таблица запросов
 
-| Метод и путь | Тело | Успех | Возможная ошибка |
-|---|---|---|---|
-| GET /api/observations | - | 200, массив или [] | - |
-| GET /api/observations/{id} | - | 200, объект | 404 |
-| POST /api/observations | title, employeeId, description | 201, id, number, status: New | 400 |
-| PATCH /api/observations/{id}/assignee | assigneeUserId | 200 | 404 |
-| PATCH /api/observations/{id}/status | status | 200 | 404, 409 |
-
-Статусы только: `New`, `InProgress`, `Closed`, `Cancelled`. Отмена — `Cancelled`, а не удаление строки.
-
-Клиент не присылает при создании `id`, `number`, `status`, `stateTypeId` и исполнителя. Их определяет сервер.
-
-## Пример JSON — POST /api/observations
+Выполните `POST /api/auth/login` с логином и паролем. В ответе `accessToken` — JWT; передавайте его для остальных запросов в заголовке `Authorization: Bearer <token>`. Swagger поддерживает кнопку **Authorize**.
 
 ```json
 {
-  "title": "Замер состояния оператора",
-  "employeeId": 12,
-  "description": "Утренний замер после планёрки"
+  "login": "student.one",
+  "password": "StudentLab11!"
 }
 ```
 
-## Пример ответа — 201
+Успешный ответ содержит `accessToken`, `tokenType`, `expiresAtUtc` и `user` с ID, логином, именем и ролью. Неверный логин или пароль возвращает `401`.
+
+| Метод и путь | Кто может | Успех | Возможные ошибки |
+|---|---|---:|---|
+| POST /api/auth/login | гость | 200 | 401 |
+| GET /api/tickets | любая вошедшая роль | 200 | 401 |
+| GET /api/tickets/{id} | владелец или sysadmin | 200 | 401, 404 |
+| POST /api/tickets | student, teacher | 201 | 400, 401, 403 |
+| PATCH /api/tickets/{id}/assignee | sysadmin | 200 | 401, 403, 404 |
+| PATCH /api/tickets/{id}/status | назначенный sysadmin | 200 | 401, 403, 404, 409 |
+
+Допустимые статусы: `New`, `InProgress`, `Closed`, `Cancelled`. В работу нельзя перевести заявку без назначенного исполнителя.
+
+При создании клиент передаёт только тему, ID места обслуживания (`siteId`) и описание. `id`, `number`, `status` и `assigneeUserId` назначаются сервером. В базе `siteId` ссылается на `sites.id`.
+
+## Создание заявки
 
 ```json
 {
-  "id": 42,
-  "number": "OBS-2026-0042",
-  "status": "New"
+  "title": "Не работает Wi-Fi в аудитории",
+  "siteId": 1,
+  "description": "Компьютер не подключается к университетской сети."
 }
 ```
 
-## Пример — PATCH /api/observations/{id}/assignee
+Тема должна содержать 5–80 символов, описание — 10–500 символов, а `siteId` должен ссылаться на существующее место обслуживания. Новая заявка получает статус `New`, номер формируется сервером, исполнитель остаётся пустым. `createdByUserId` берётся из JWT, клиент не может указать другого автора.
+
+## Назначение исполнителя
 
 ```json
 {
-  "assigneeUserId": 7
+  "assigneeUserId": 3
 }
 ```
 
-## Пример — PATCH /api/observations/{id}/status
+Исполнителем может быть пользователь с ролью `sysadmin`. Администратор может менять статус только заявки, назначенной ему самому; попытка изменить чужую заявку возвращает `403`.
+
+## Смена статуса
 
 ```json
 {
   "status": "InProgress"
 }
 ```
+
+Пустой список возвращается с `200`. Student и teacher видят только свои заявки; sysadmin — все. Гость получает `401`, вошедший пользователь без нужной роли — `403`, неизвестный ID — `404`, неподдерживаемый статус — `400`, перевод в работу без исполнителя — `409`.
